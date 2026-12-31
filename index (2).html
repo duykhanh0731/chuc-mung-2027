@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020611">
+<title>Chúc Mừng Năm Mới 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at center,#152957 0%,#081329 45%,#020611 100%);font-family:'Be Vietnam Pro',sans-serif;color:white;display:flex;justify-content:center;align-items:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.content{position:relative;z-index:2;width:100%;padding:20px;text-align:center}
+#countdown{font-size:clamp(130px,38vw,260px);font-weight:900;color:#ffdf70;line-height:1.2;text-shadow:0 0 15px #ffae00,0 0 40px #ff7700,0 0 90px #ff3300;animation:zoom .9s ease}
+#message{display:none;animation:appear 1.5s ease forwards}
+.small-title{font-size:clamp(25px,7vw,55px);font-weight:800;color:#fff6d0;letter-spacing:2px;text-shadow:0 0 15px #ffae00,0 0 35px #ff6600}
+.main-title{font-size:clamp(38px,10vw,85px);font-weight:900;line-height:1.35;letter-spacing:-1px;background:linear-gradient(180deg,#fff 0%,#fff3a0 25%,#ffc400 55%,#ff7b00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px #ffae00)}
+.year{display:block;font-size:clamp(85px,24vw,190px);font-weight:900;line-height:1.25;letter-spacing:-3px;background:linear-gradient(180deg,#fffbd6,#ffd700 40%,#ff8c00 80%,#fff0a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px #ffcc00) drop-shadow(0 0 30px #ff6600);animation:glow 2s ease-in-out infinite alternate}
+.sub-title{font-size:clamp(13px,3.5vw,23px);font-weight:600;letter-spacing:3px;color:#fff;margin-top:15px;text-shadow:0 0 15px gold}
+@keyframes zoom{0%{transform:scale(2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes appear{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes glow{from{filter:drop-shadow(0 0 10px #ffcc00)}to{filter:drop-shadow(0 0 25px #ffae00) drop-shadow(0 0 50px #ff6600)}}
+@media(max-width:480px){.content{padding:12px}.small-title{letter-spacing:1px}.main-title{letter-spacing:-1.5px}.year{letter-spacing:-2px}.sub-title{letter-spacing:1.5px}}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<div class="content">
+  <div id="countdown">3</div>
+  <div id="message">
+    <div class="small-title">✨ CHÚC MỪNG ✨</div>
+    <div class="main-title">NĂM MỚI</div>
+    <span class="year">2027</span>
+    <div class="sub-title">🎉 HAPPY NEW YEAR 🎉</div>
+  </div>
+</div>
+<script>
+const countdown=document.getElementById("countdown"),message=document.getElementById("message");
+let number=3;
+const timer=setInterval(()=>{number--;if(number>0){countdown.innerText=number;countdown.style.animation="none";void countdown.offsetWidth;countdown.style.animation="zoom .9s ease"}else{clearInterval(timer);countdown.style.display="none";message.style.display="block";launchFireworks()}},1000);
+const canvas=document.getElementById("fireworks"),ctx=canvas.getContext("2d");
+let width,height;
+function resizeCanvas(){const dpr=Math.min(window.devicePixelRatio||1,2);width=window.innerWidth;height=window.innerHeight;canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+resizeCanvas();window.addEventListener("resize",resizeCanvas);
+let particles=[],rockets=[];
+const colors=["#ff3030","#ffd700","#00eaff","#ff40ff","#00ff88","#ffffff","#ff8c00"];
+function createFirework(x,y){const color=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<110;i++){const angle=Math.random()*Math.PI*2,speed=Math.random()*6+1.5;particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,alpha:1,decay:Math.random()*.012+.007,color,size:Math.random()*2.5+1})}}
+function createRocket(){rockets.push({x:Math.random()*width,y:height,targetY:Math.random()*height*.45+height*.08,speed:Math.random()*4+6,color:colors[Math.floor(Math.random()*colors.length)]})}
+function animate(){ctx.fillStyle="rgba(2,6,17,.16)";ctx.fillRect(0,0,width,height);
+rockets.forEach((r,i)=>{r.y-=r.speed;ctx.beginPath();ctx.arc(r.x,r.y,3,0,Math.PI*2);ctx.fillStyle=r.color;ctx.fill();if(r.y<=r.targetY){createFirework(r.x,r.y);rockets.splice(i,1)}});
+particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.vy+=.025;p.alpha-=p.decay;ctx.globalAlpha=Math.max(0,p.alpha);ctx.fillStyle=p.color;ctx.shadowBlur=8;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();if(p.alpha<=0)particles.splice(i,1)});
+ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(animate)}
+animate();
+function launchFireworks(){for(let i=0;i<8;i++)setTimeout(createRocket,i*180);setInterval(()=>{createRocket();if(Math.random()>.4)setTimeout(createRocket,250);if(Math.random()>.7)setTimeout(createRocket,500)},550)}
+</script>
+</body>
+</html>
